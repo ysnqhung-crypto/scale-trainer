@@ -3,7 +3,7 @@
 <meta name="theme-color" content="#14171c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scale Trainer">
 <style>@media (display-mode:standalone){body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom)}header{padding-top:calc(env(safe-area-inset-top) + 8px)}.bar{top:env(safe-area-inset-top)}}</style>
-<script>window.__PWA="1f8cb1de68";if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script><script>window.__E=[];addEventListener("error",function(e){__E.push(String(e.message).slice(0,200))});addEventListener("unhandledrejection",function(e){__E.push("rej: "+String(e.reason&&e.reason.message||e.reason).slice(0,200))})</script>
+<script>window.__PWA="d6fca4a695";if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script><script>window.__E=[];addEventListener("error",function(e){__E.push(String(e.message).slice(0,200))});addEventListener("unhandledrejection",function(e){__E.push("rej: "+String(e.reason&&e.reason.message||e.reason).slice(0,200))})</script>
 <title>Scale Trainer – tập sequence guitar</title>
 <meta name="claude:search" content="Ứng dụng tập guitar: chọn gam (3NPS 7 mode, pentatonic, hexatonic, blues, harmonic minor, melodic minor), chủ âm, thế, kiểu bấm và kiểu sequence (nhóm 3, nhóm 4, quãng 3, nhóm 2 dây, 3 dây), hướng đi lên đi xuống, nhịp móc đơn, liên 3, móc kép. Tự sinh khuông nhạc và tab có ký hiệu phím đánh, hình cần đàn, nút phát, metronome, lặp. Giống Guitar Pro scale tool.">
 <style>
@@ -864,7 +864,7 @@ if(saved){for(const k of ["grp","how","cnt","str","par"])if(saved[k]&&[...$(k).o
 
 // ---- lỗi chỉ ghi vào console, không hiện cho người dùng ----
 const LOG=[];window.__stLog=LOG;function logErr(where,e){try{LOG.push(where+": "+((e&&e.message)||String(e)));console.debug("[ScaleTrainer]",where,e)}catch(_){}}
-let sfOK=false;
+let sfOK=false;try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
 document.addEventListener('pointerdown',()=>{try{const c=api&&api.player&&api.player.output&&api.player.output.context;if(c&&c.state!=="running")c.resume()}catch(e){}},true);
 window.addEventListener('error',e=>logErr("Lỗi trang",e.error||e.message));
 window.addEventListener('unhandledrejection',e=>logErr("Lỗi chưa bắt",e.reason));
@@ -873,7 +873,8 @@ if(api){api.soundFontLoaded.on(()=>{sfOK=true});api.error.on(e=>logErr("alphaTab
  const silent=()=>{const n=2000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt(0));
   w(0,"RIFF");v.setUint32(4,36+n,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,"data");v.setUint32(40,n,true);b.fill(128,44);
   let s="";b.forEach(x=>s+=String.fromCharCode(x));return "data:audio/wav;base64,"+btoa(s)};
- $('play').onclick=()=>{if(!unl){unl=true;try{const a=new Audio(silent());a.loop=true;a.setAttribute('playsinline','');a.play().catch(()=>{})}catch(e){}}
+ $('play').onclick=()=>{try{if(navigator.audioSession&&navigator.audioSession.type!=="playback")navigator.audioSession.type="playback"}catch(e){}
+  if(!unl){unl=true;try{const a=new Audio(silent());a.loop=true;a.setAttribute('playsinline','');a.play().catch(()=>{})}catch(e){}}
   const ctxOf=()=>{try{return api.player&&api.player.output&&api.player.output.context}catch(e){return null}};
   try{const c=ctxOf();if(c&&c.state!=="running")c.resume().catch(err=>logErr("Mở âm thanh",err))}catch(e){}
   try{pp()}catch(e){logErr("Phát nhạc",e)}
